@@ -156,12 +156,19 @@ function calcDashaPeriods(moonDeg: number, birthDate: Date): {
 }
 
 function parseBirthUtc(
-  dateOfBirth: string,
+  dateOfBirth: string | Date,
   timeOfBirth: string,
   timezone: string,
 ): { year: number; month: number; day: number; hour: number; minute: number; utcDate: Date } {
   // Convert to string in case database returns Date object
-  const dateStr = String(dateOfBirth);
+  let dateStr: string;
+  if (dateOfBirth instanceof Date) {
+    // If it's a Date object, convert to ISO format and extract date part
+    dateStr = dateOfBirth.toISOString().split('T')[0];
+  } else {
+    dateStr = String(dateOfBirth);
+  }
+  
   const [year, month, day] = dateStr.split("-").map(Number);
   const [hour, minute] = timeOfBirth.split(":").map(Number);
 
