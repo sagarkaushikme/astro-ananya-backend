@@ -166,7 +166,7 @@ function parseBirthUtc(
   const [hour, minute] = timeOfBirth.split(":").map(Number);
 
   // Convert local birth time to UTC using timezone offset
-  const local = new Date(`${dateOfBirth}T${timeOfBirth}:00`);
+  const local = new Date(`${dateStr}T${timeOfBirth}:00`);
   const utcStr = local.toLocaleString("en-US", { timeZone: timezone });
   const utcDate = new Date(utcStr);
 
