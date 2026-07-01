@@ -15,7 +15,12 @@ import { generateReading } from "./gemini.js";
 import { generateLuckyNumberReading } from "./lucky-number.js";
 import { generatePdf } from "./pdf.js";
 import { sendReadingEmail, sendAdminAlert, getPdfLocalPath } from "./email.js";
+import { config } from "../config.js";
 import type { PackageType } from "../types.js";
+
+function delay(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 export async function processOrder(orderId: string): Promise<void> {
   const order = await getOrderById(orderId);
@@ -36,6 +41,9 @@ export async function processOrder(orderId: string): Promise<void> {
 
   try {
     await updateOrderStatus(orderId, "payment_confirmed");
+
+    // DELAY 1: Fake astrologer assignment (2 minutes)
+    await delay(2 * 60 * 1000);
     await updateOrderStatus(orderId, "astrologer_assigned");
 
     let lat = details.latitude ? Number(details.latitude) : undefined;
@@ -61,6 +69,9 @@ export async function processOrder(orderId: string): Promise<void> {
     });
 
     await saveBirthChart(orderId, chart);
+
+    // DELAY 2: Fake chart analysis (3 minutes)
+    await delay(3 * 60 * 1000);
     await updateOrderStatus(orderId, "chart_analysis");
 
     let readingText: string;
@@ -74,6 +85,8 @@ export async function processOrder(orderId: string): Promise<void> {
       readingText = generateLuckyNumberReading(details.full_name, chart);
     }
 
+    // DELAY 3: Fake reading preparation (3 minutes)
+    await delay(3 * 60 * 1000);
     await updateOrderStatus(orderId, "reading_in_progress");
 
     const pdfPath = pkg.needsPdf ? getPdfLocalPath(orderId) : undefined;
@@ -83,6 +96,9 @@ export async function processOrder(orderId: string): Promise<void> {
     }
 
     await saveReading(orderId, readingText, pdfUrl);
+
+    // DELAY 4: Final preparation before email (2 minutes)
+    await delay(2 * 60 * 1000);
 
     // Delivery: email only
     const delivered = await sendReadingEmail(details.email, details.full_name, orderId, {
