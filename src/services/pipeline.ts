@@ -42,8 +42,8 @@ export async function processOrder(orderId: string): Promise<void> {
   try {
     await updateOrderStatus(orderId, "payment_confirmed");
 
-    // DELAY 1: Fake astrologer assignment (2 minutes)
-    await delay(2 * 60 * 1000);
+    // DELAY 1: Fake astrologer assignment (5 seconds for testing)
+    await delay(5 * 1000);
     await updateOrderStatus(orderId, "astrologer_assigned");
 
     let lat = details.latitude ? Number(details.latitude) : undefined;
@@ -70,8 +70,8 @@ export async function processOrder(orderId: string): Promise<void> {
 
     await saveBirthChart(orderId, chart);
 
-    // DELAY 2: Fake chart analysis (3 minutes)
-    await delay(3 * 60 * 1000);
+    // DELAY 2: Fake chart analysis (5 seconds for testing)
+    await delay(5 * 1000);
     await updateOrderStatus(orderId, "chart_analysis");
 
     let readingText: string;
@@ -85,8 +85,8 @@ export async function processOrder(orderId: string): Promise<void> {
       readingText = generateLuckyNumberReading(details.full_name, chart);
     }
 
-    // DELAY 3: Fake reading preparation (3 minutes)
-    await delay(3 * 60 * 1000);
+    // DELAY 3: Fake reading preparation (5 seconds for testing)
+    await delay(5 * 1000);
     await updateOrderStatus(orderId, "reading_in_progress");
 
     const pdfPath = pkg.needsPdf ? getPdfLocalPath(orderId) : undefined;
@@ -97,8 +97,8 @@ export async function processOrder(orderId: string): Promise<void> {
 
     await saveReading(orderId, readingText, pdfUrl);
 
-    // DELAY 4: Final preparation before email (2 minutes)
-    await delay(2 * 60 * 1000);
+    // DELAY 4: Final preparation before email (5 seconds for testing)
+    await delay(5 * 1000);
 
     // Delivery: email only
     const delivered = await sendReadingEmail(details.email, details.full_name, orderId, {
